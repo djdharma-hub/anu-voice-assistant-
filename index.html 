@@ -30,12 +30,13 @@ button {
   border-radius:15px;
   min-height:45px;
 }
+#status {color:#8bb4ff}
 </style>
 </head>
 <body>
 
-<h1>Anu Voice Assistant</h1>
-<p>Mobile voice-control assistant</p>
+<h1>Anu Voice Assistant ❤️</h1>
+<p id="status">Ready to listen</p>
 
 <button onclick="startListening()">🎤 Start Listening</button>
 <button onclick="stopListening()">Stop</button>
@@ -45,6 +46,7 @@ button {
 
 <script>
 let recognition;
+let listening = false;
 
 const SpeechRecognition =
  window.SpeechRecognition ||
@@ -57,39 +59,73 @@ if (SpeechRecognition) {
  recognition.interimResults = false;
 
  recognition.onresult = function(event) {
-  const text = event.results[event.results.length-1][0].transcript.toLowerCase();
+  const text =
+  event.results[event.results.length-1][0]
+  .transcript.toLowerCase();
+
   document.getElementById("heard").innerText = text;
   handleCommand(text);
  };
 
+ recognition.onend = function() {
+  if (listening) {
+   try { recognition.start(); } catch(e) {}
+  }
+ };
+
  recognition.onerror = function(event) {
-  document.getElementById("heard").innerText =
-   "Microphone error: " + event.error;
+  document.getElementById("status").innerText =
+  "Error: " + event.error;
  };
 }
 
 function startListening() {
  if (!recognition) {
-  alert("Speech recognition not supported. Try Chrome.");
+  alert("Please use Chrome browser.");
   return;
  }
- recognition.start();
+ listening = true;
+ document.getElementById("status").innerText =
+ "Anu is listening...";
+ try { recognition.start(); } catch(e) {}
 }
 
 function stopListening() {
+ listening = false;
  if (recognition) recognition.stop();
+ document.getElementById("status").innerText =
+ "Stopped listening";
 }
 
 function handleCommand(text) {
- if (text.includes("open whatsapp")) {
+
+ if (text.includes("open whatsapp") ||
+     text.includes("whatsapp open") ||
+     text.includes("வாட்ஸ்அப்")) {
+  speak("Opening WhatsApp");
   window.open("https://wa.me/", "_blank");
  }
- else if (text.includes("open youtube")) {
+
+ else if (text.includes("open youtube") ||
+          text.includes("youtube open") ||
+          text.includes("யூடியூப்")) {
+  speak("Opening YouTube");
   window.open("https://youtube.com", "_blank");
  }
- else if (text.includes("hello")) {
+
+ else if (text.includes("hello") ||
+          text.includes("ஹலோ")) {
   speak("Hello mama. I am Anu.");
  }
+
+ else if (text.includes("who are you")) {
+  speak("I am Anu, your voice assistant.");
+ }
+
+ else if (text.includes("stop listening")) {
+  stopListening();
+ }
+
  else {
   speak("I heard " + text);
  }
