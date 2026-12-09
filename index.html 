@@ -4,71 +4,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anu Assistant</title>
+<title>Anu Voice Assistant</title>
 <style>
 body {
+  margin:0;
+  padding:25px;
   background:#101827;
   color:white;
   font-family:Arial;
   text-align:center;
-  padding:25px;
 }
 h1 {color:#8bb4ff}
 button {
   background:#8bb4ff;
   color:#101827;
   border:0;
-  border-radius:50%;
-  width:130px;
-  height:130px;
-  font-size:45px;
-  margin:35px;
+  padding:16px;
+  border-radius:15px;
+  font-size:18px;
+  margin:8px;
 }
-#status {font-size:18px}
+#heard {
+  background:#202d42;
+  padding:20px;
+  border-radius:15px;
+  min-height:45px;
+}
 </style>
 </head>
 <body>
-<h1>❤️ Anu Assistant</h1>
-<p>Your personal voice assistant</p>
 
-<button onclick="startListening()">🎙️</button>
+<h1>Anu Voice Assistant</h1>
+<p>Mobile voice-control assistant</p>
 
-<p id="status">Hello mama! I'm ready.</p>
+<button onclick="startListening()">🎤 Start Listening</button>
+<button onclick="stopListening()">Stop</button>
+
+<h3>Heard command</h3>
+<div id="heard">Your spoken words will appear here.</div>
 
 <script>
+let recognition;
+
+const SpeechRecognition =
+ window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+ recognition = new SpeechRecognition();
+ recognition.lang = "en-IN";
+ recognition.continuous = true;
+ recognition.interimResults = false;
+
+ recognition.onresult = function(event) {
+  const text = event.results[event.results.length-1][0].transcript.toLowerCase();
+  document.getElementById("heard").innerText = text;
+  handleCommand(text);
+ };
+
+ recognition.onerror = function(event) {
+  document.getElementById("heard").innerText =
+   "Microphone error: " + event.error;
+ };
+}
+
 function startListening() {
-  const Speech = window.SpeechRecognition ||
-                 window.webkitSpeechRecognition;
+ if (!recognition) {
+  alert("Speech recognition not supported. Try Chrome.");
+  return;
+ }
+ recognition.start();
+}
 
-  if (!Speech) {
-    document.getElementById("status").innerText =
-    "Speech recognition not supported";
-    return;
-  }
+function stopListening() {
+ if (recognition) recognition.stop();
+}
 
-  const recognition = new Speech();
-  recognition.lang = "en-IN";
+function handleCommand(text) {
+ if (text.includes("open whatsapp")) {
+  window.open("https://wa.me/", "_blank");
+ }
+ else if (text.includes("open youtube")) {
+  window.open("https://youtube.com", "_blank");
+ }
+ else if (text.includes("hello")) {
+  speak("Hello mama. I am Anu.");
+ }
+ else {
+  speak("I heard " + text);
+ }
+}
 
-  recognition.onresult = function(event) {
-    let command =
-    event.results[0][0].transcript.toLowerCase();
-
-    document.getElementById("status").innerText = command;
-
-    if (command.includes("open whatsapp")) {
-      window.open("https://wa.me/", "_blank");
-    }
-    else if (command.includes("open youtube")) {
-      window.open("https://youtube.com", "_blank");
-    }
-    else {
-      document.getElementById("status").innerText =
-      "Sorry mama, try again: " + command;
-    }
-  };
-
-  recognition.start();
+function speak(message) {
+ const speech = new SpeechSynthesisUtterance(message);
+ speech.lang = "en-IN";
+ speechSynthesis.speak(speech);
 }
 </script>
+
 </body>
 </html>
