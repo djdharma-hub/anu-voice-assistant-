@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anu Assistant</title>
+<style>
+body {
+  background:#101827;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 {color:#8bb4ff}
+button {
+  background:#8bb4ff;
+  color:#101827;
+  border:0;
+  border-radius:50%;
+  width:130px;
+  height:130px;
+  font-size:45px;
+  margin:35px;
+}
+#status {font-size:18px}
+</style>
+</head>
+<body>
+<h1>❤️ Anu Assistant</h1>
+<p>Your personal voice assistant</p>
+
+<button onclick="startListening()">🎙️</button>
+
+<p id="status">Hello mama! I'm ready.</p>
+
+<script>
+function startListening() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    document.getElementById("status").innerText =
+    "Speech recognition not supported";
+    return;
+  }
+
+  const recognition = new Speech();
+  recognition.lang = "en-IN";
+
+  recognition.onresult = function(event) {
+    let command =
+    event.results[0][0].transcript.toLowerCase();
+
+    document.getElementById("status").innerText = command;
+
+    if (command.includes("open whatsapp")) {
+      window.open("https://wa.me/", "_blank");
+    }
+    else if (command.includes("open youtube")) {
+      window.open("https://youtube.com", "_blank");
+    }
+    else {
+      document.getElementById("status").innerText =
+      "Sorry mama, try again: " + command;
+    }
+  };
+
+  recognition.start();
+}
+</script>
+</body>
+</html>
